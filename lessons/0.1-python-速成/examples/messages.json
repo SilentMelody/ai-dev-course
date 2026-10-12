@@ -1,0 +1,23 @@
+[
+  {
+    "role": "system",
+    "content": "你是一个乐于助人的 AI 助手。"
+  },
+  {
+    "role": "user",
+    "content": "介绍一下什么是 AI Agent。"
+  },
+  {
+    "role": "assistant",
+    "content": "AI Agent 是基于大模型、能够自主调用工具并完成多步任务的系统，例如读取日历、安排会议、查询数据并生成报告。"
+  },
+  {
+    "role": "user",
+    "content": "那它和工作流有什么区别？"
+  },
+  {
+    "role": "assistant",
+    "content": "工作流是确定性的固定步骤，而 Agent 可以自主决策下一步做什么；实际产品中常常两者结合。"
+  }
+]
+
