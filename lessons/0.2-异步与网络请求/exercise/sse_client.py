@@ -1,29 +1,41 @@
-"""用 httpx 消费本地 mock 的 SSE 流（同步版）。"""
+"""0.2 题 1：拼接 SSE 回复并统计正文块。"""
 
 import json
+from collections.abc import Iterable, Iterator
 
 import httpx
 
-url = "http://127.0.0.1:8000/v1/chat/completions"
-body = {
+URL = "http://127.0.0.1:8000/v1/chat/completions"
+BODY = {
     "model": "mock-1",
     "messages": [{"role": "user", "content": "你好"}],
     "stream": True,
 }
 
-with httpx.stream("POST", url, json=body, timeout=30) as response:
-    print(f"HTTP {response.status_code}")
-    complete_content = ""
-    for line in response.iter_lines():
+
+def iter_deltas(lines: Iterable[str]) -> Iterator[str]:
+    """提供读取 data 行的基础代码。"""
+    for line in lines:
         if not line.startswith("data: "):
             continue
         data = line[len("data: "):]
         if data == "[DONE]":
-            print("\n[流结束]")
-            break
+            return
         chunk = json.loads(data)
-        delta = chunk["choices"][0]["delta"].get("content", "")
-        complete_content += delta
-        print(delta, end="", flush=True)
-    print(f"\n完整回复：{complete_content}（共 {len(delta)} 个 chunk）")
+        yield chunk["choices"][0]["delta"].get("content", "")
 
+
+def collect_reply(deltas: Iterable[str]) -> tuple[str, int]:
+    # TODO 题 1。逐块输出正文，拼接完整回复，返回 (回复, 非空正文块数)。
+    raise NotImplementedError("请完成题 1 的 collect_reply")
+
+
+def main() -> None:
+    with httpx.stream("POST", URL, json=BODY, timeout=30) as response:
+        response.raise_for_status()
+        reply, count = collect_reply(iter_deltas(response.iter_lines()))
+    print(f"\n完整回复：{reply}（共 {count} 个 chunk）")
+
+
+if __name__ == "__main__":
+    main()

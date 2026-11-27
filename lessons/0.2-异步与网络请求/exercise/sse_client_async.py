@@ -1,4 +1,4 @@
-"""用 httpx 异步消费 SSE 流（async 版）。用 asyncio.gather 同时请求两个不同问题的答案。"""
+"""用 httpx 异步消费 SSE 流（async 版）。"""
 
 import asyncio
 import json
@@ -6,7 +6,7 @@ import json
 import httpx
 
 
-async def fetch(content: str) -> None:
+async def stream_once(content: str) -> None:
     url = "http://127.0.0.1:8000/v1/chat/completions"
     body = {"model": "mock-1", "messages": [{"role": "user", "content": content}], "stream": True}
 
@@ -22,10 +22,13 @@ async def fetch(content: str) -> None:
                     break
                 chunk = json.loads(data)
                 delta = chunk["choices"][0]["delta"].get("content", "")
-                print(delta)
+                print(delta, end="", flush=True)
+
 
 async def main() -> None:
-    await asyncio.gather(fetch("你好"), fetch("你是谁"))
+    # TODO 题 3。用 asyncio.gather 并发调用 stream_once，传入两个不同的问题。
+    raise NotImplementedError("请完成题 3 的并发请求")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

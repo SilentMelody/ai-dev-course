@@ -41,11 +41,7 @@ def apply_temperature(
     - 否则对每个概率做 prob ** (1 / temperature)，再 normalize
     """
 
-    if temperature <= 0:
-        token, _ = max(candidates, key=lambda item: item[1])
-        return [(token, 1.0)]
-    else:
-        return normalize([(token, prob ** (1 / temperature)) for token, prob in candidates])
+    raise NotImplementedError("请完成 apply_temperature")
 
 
 def apply_top_p(
@@ -60,16 +56,7 @@ def apply_top_p(
     - 最后 normalize
     """
 
-    if top_p >= 1:
-        return candidates
-    kept_candidates = []
-    cumulative_prob = 0
-    for token, prob in sorted(candidates, key=lambda item: item[1], reverse=True):
-        cumulative_prob += prob
-        kept_candidates.append((token, prob))
-        if cumulative_prob >= top_p:
-            break
-    return normalize(kept_candidates)
+    raise NotImplementedError("请完成 apply_top_p")
 
 
 def sample_once(
@@ -105,17 +92,14 @@ def apply_stop(text: str, stops: list[str]) -> str:
       apply_stop("第一句。第二句。", ["。"]) -> "第一句"
     """
 
-    for stop in stops:
-        if stop in text:
-            return text[:text.index(stop)]
-    return text
+    raise NotImplementedError("请完成 apply_stop")
 
 
 def main() -> None:
     # TODO 题 1：取消注释并观察三组分布差异。
     # run_case("低温", temperature=0.2, top_p=1.0)
     # run_case("高温", temperature=1.4, top_p=1.0)
-    run_case("低 top_p", temperature=0.8, top_p=0.55)
+    # run_case("低 top_p", temperature=0.8, top_p=0.55)
 
     # TODO 题 2：实现 apply_stop 后，观察为什么 stop=["。"] 很容易过早截断中文回答。
     text = "第一句说明参数作用。第二句说明风险。第三句给出建议。"

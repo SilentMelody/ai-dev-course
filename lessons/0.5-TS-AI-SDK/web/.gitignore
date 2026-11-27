@@ -1,0 +1,12 @@
+# 依赖与构建产物
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# 本地环境变量：真实密钥只放这里，绝不提交
+.env.local
+.env*.local
+
+# 系统文件
+.DS_Store

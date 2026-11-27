@@ -1,0 +1,97 @@
+# 前端 → AI 应用 / Agent 全栈 · 实战课程
+
+一套面向**有前端背景**的学习者的 AI 工程课程：从调通 API，到 RAG、Agent、工作流、
+评估与部署，最后完成一个能演示、能讲清楚的作品。
+
+- 课程路线与周期：[学习计划](docs/学习计划.md)
+- 课程目录（45 课）：[lessons/README.md](lessons/README.md)
+- 改造记录与后续路线：[课程优化说明](docs/课程优化说明.md)
+- 阶段验收标准：[阶段 2](docs/阶段2验收.md)、[阶段 3](docs/阶段3验收.md)、[阶段 4](docs/阶段4验收.md)、[阶段 5](docs/阶段5验收.md)、[阶段 6](docs/阶段6验收.md)
+
+## 这套课的特点
+
+1. **双轨示例**：每个知识点都有「离线示例（可复现、不花钱）」+「真实模型示例（有不确定性）」。
+   离线示例把契约定清楚，真实示例练模型不听话时怎么办。
+2. **练习带内置验收**：每个练习 2~3 个 TODO，跑通即验收，不是"看懂就行"。
+3. **前端是主线之一**：Python 课程 + TS/Next.js 支线（[0.5](lessons/0.5-TS-AI-SDK/README.md)），
+   流式 UI、工具结果卡片、轨迹面板都是可交付物。
+4. **评估优先**：检索有 hit@k / MRR，生成有配对评估与 judge 校准，不是"感觉还行"。
+
+## 快速开始
+
+```bash
+# 1. Python 环境
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. 配置密钥（不要提交 .env）
+cp .env.example .env
+# 编辑 .env：DEEPSEEK_API_KEY / DEEPSEEK_BASE_URL / DEEPSEEK_MODEL
+
+# 3. 国内网络下载 embedding 模型
+export HF_ENDPOINT=https://hf-mirror.com
+
+# 4. 第一课
+python3 lessons/0.3-LLM-API-接入/examples/chat_once.py
+```
+
+## 课程地图
+
+| 阶段 | 主题 | 代表产出 | 真实模型示例 |
+| --- | --- | --- | --- |
+| 0 | 环境与 Python | 终端 + 网页聊天 demo | `chat_once.py`、`chat_sdk.py` |
+| 1 | LLM 认知与提示工程 | 提示词模板库 + 结构化输出 | `deepseek_multi_turn.py`、`deepseek_json_mode.py` |
+| 2 | API 应用开发 | 流式聊天 + 工具调用应用 | `deepseek_stream_complete.py`、`deepseek_tool_call.py` |
+| 3 | RAG | 知识库问答 + 引用 + 评估报告 | `embedding_model.py`、`chroma_demo.py`、`retrieval_eval.py` |
+| 4 | Agent 核心 | 多工具 Agent + 轨迹面板 | `react_agent.py`、`self_correction.py`、`loop_budget.py` |
+| 5 | 工作流编排 | 多 Agent 工作流 + 人工审批 | `supervisor.py`、`langgraph_demo.py` |
+| 6 | 工程化 | 可评估、可监控、可部署 | `eval_runner.py` |
+| 7 | 综合实战 | 毕业项目 + 评估报告 | — |
+
+TS 支线：[0.5 TS + AI SDK](lessons/0.5-TS-AI-SDK/README.md)。
+
+## 三分钟验证
+
+```bash
+source .venv/bin/activate
+
+# 离线示例（不花钱）
+python3 lessons/4.2-ReAct模式/examples/demo.py
+python3 lessons/3.4-检索管道/examples/retrieval_pipeline.py
+
+# 真实模型（每次几分钱）
+python3 lessons/4.2-ReAct模式/examples/react_agent.py
+python3 lessons/4.4-循环与终止/examples/loop_budget.py --max-steps 2
+python3 lessons/6.1-评估体系/examples/eval_runner.py
+
+# 练习（未完成时停在第一个 TODO）
+python3 lessons/4.2-ReAct模式/exercise/practice.py
+```
+
+## 目录结构
+
+```text
+lessons/
+  0.x ~ 7/            每课一个目录：README + examples/ + exercise/
+  _shared/            共用工具（embedding）
+  README.md           课程总目录
+docs/                 学习计划、阶段验收、改造记录
+requirements.txt      运行依赖
+```
+
+每课的标准结构：
+
+```text
+lessons/4.2-ReAct模式/
+├── README.md               讲解 + 示例说明 + 测验 + 练习规格
+├── examples/
+│   ├── demo.py             离线、可复现
+│   └── react_agent.py      真实模型
+└── exercise/practice.py    3 个 TODO + 内置验收
+```
+
+## 成本说明
+
+真实模型示例每次运行约 2~12 次小请求，单次成本在几分钱量级。
+所有离线示例、检索评估、练习验收都不调用模型，可以无限跑。

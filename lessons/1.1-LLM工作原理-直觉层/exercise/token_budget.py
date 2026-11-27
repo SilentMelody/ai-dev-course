@@ -39,12 +39,12 @@ def rough_tokens(text: str) -> list[str]:
     """
     # TODO 题 1：用 re.findall 实现。
     # 提示 pattern: r"[A-Za-z0-9_]+|[\u4e00-\u9fff]|[^\s]"
-    return re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]|[^\s]", text)
+    raise NotImplementedError("请完成 rough_tokens")
 
 
 def count_tokens(text: str) -> int:
     # TODO 题 1：返回 rough_tokens(text) 的长度。
-    return len(rough_tokens(text))
+    raise NotImplementedError("请完成 count_tokens")
 
 
 def message_tokens(message: dict[str, str]) -> int:
@@ -54,7 +54,7 @@ def message_tokens(message: dict[str, str]) -> int:
 
 def total_tokens(messages: list[dict[str, str]]) -> int:
     # TODO 题 1：累加所有 message_tokens。
-    return sum(message_tokens(message) for message in messages)
+    raise NotImplementedError("请完成 total_tokens")
 
 
 def trim_messages(
@@ -70,23 +70,7 @@ def trim_messages(
     - 返回顺序仍然是原始对话顺序
     """
     # TODO 题 2：实现裁剪逻辑。
-    last_user_message = [message for message in messages if message["role"] == "user"][-1]
-    new_messages = []
-    current_tokens = message_tokens(last_user_message) + message_tokens(messages[0])
-    history = messages[1:-1]
-    turns = []
-    for i in range(0, len(history), 2):
-        turns.append(history[i:i+2])
-    for turn in reversed(turns):
-        if current_tokens + message_tokens(turn[0]) + message_tokens(turn[1]) > input_budget:
-            continue
-        else:
-            new_messages.insert(0, turn[1])
-            new_messages.insert(0, turn[0])
-            current_tokens += message_tokens(turn[0]) + message_tokens(turn[1])
-    new_messages.insert(0, messages[0])
-    new_messages.append(last_user_message)
-    return new_messages
+    raise NotImplementedError("请完成 trim_messages")
 
 
 def print_report(title: str, messages: list[dict[str, str]]) -> None:

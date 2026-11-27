@@ -24,24 +24,7 @@ def validate_messages(messages: list[Message]) -> None:
     - system 之后必须以 user 开始，并按 user / assistant 交替。
     """
 
-    # raise NotImplementedError("请完成 validate_messages")
-    if len(messages) == 0:
-        raise ValueError("列表不能为空")
-        
-    for index, message in enumerate(messages):
-        role = message.get("role")
-        content = message.get("content")
-
-        if role not in ALLOWED_ROLES:
-            raise ValueError(f"第 {index + 1} 条 role 不合法")
-        if not isinstance(content, str) or not content.strip():
-            raise ValueError(f"第 {index + 1} 条 content 必须是非空字符串")
-
-        expected_role = "system" if index == 0 else (
-            "user" if index % 2 == 1 else "assistant"
-        )
-        if role != expected_role:
-            raise ValueError(f"第 {index + 1} 条必须是 {expected_role}")
+    raise NotImplementedError("请完成 validate_messages")
 
 
 def build_messages(
@@ -59,16 +42,7 @@ def build_messages(
     - 调用 validate_messages 检查最终结果后再返回。
     """
 
-    # raise NotImplementedError("请完成 build_messages")
-    if system_prompt == "":
-        raise ValueError("system_prompt 不能为空")
-    if user_input == "":
-        raise ValueError("user_input 不能为空")
-    messages = [{"role": "system", "content": system_prompt}]
-    messages.extend(message.copy() for message in history)
-    messages.append({"role": "user", "content": user_input})
-    validate_messages(messages)
-    return messages
+    raise NotImplementedError("请完成 build_messages")
 
 
 def main() -> None:

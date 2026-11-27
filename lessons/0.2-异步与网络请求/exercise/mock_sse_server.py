@@ -7,6 +7,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PORT = 8000
 
 
+def reply_chunks(raw_body: bytes) -> list[str]:
+    # TODO 题 2。解析请求体、生成用户消息的回显，并返回切分后的正文块。
+    raise NotImplementedError("请完成题 2 的 reply_chunks")
+
+
 class StreamHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -21,11 +26,11 @@ class StreamHandler(BaseHTTPRequestHandler):
             return
 
         length = int(self.headers.get("Content-Length", 0))
-        # self.rfile.read(length)
-        messages = json.loads(self.rfile.read(length).decode("utf-8")).get("messages", [])
-        last_user_message_contet = [x for x in messages if x["role"] == "user"][-1].get("content", "")
-        print(last_user_message_contet)
-        answer = f"你说的是：{last_user_message_contet}"
+        try:
+            chunks = reply_chunks(self.rfile.read(length))
+        except NotImplementedError as exc:
+            self.send_error(501, str(exc))
+            return
 
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
@@ -36,8 +41,6 @@ class StreamHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")  # 以后前端直连时需要
         self.end_headers()
 
-        # 将 answer 按每2个字一个 chunk 分割
-        chunks = [answer[i:i+2] for i in range(0, len(answer), 2)]
         for chunk in chunks:
             payload = {
                 "id": "chatcmpl-demo",

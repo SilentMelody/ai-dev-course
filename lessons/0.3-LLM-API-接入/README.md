@@ -21,7 +21,7 @@ DeepSeek 的接口和 OpenAI **几乎完全一样**，只需改两处：
 | 项目 | OpenAI | DeepSeek |
 | --- | --- | --- |
 | base_url | `https://api.openai.com/v1` | `https://api.deepseek.com` |
-| 模型名 | `gpt-4o` / `gpt-4o-mini` | `deepseek-chat`（日常）/ `deepseek-reasoner`（推理） |
+| 模型名 | `gpt-4o` / `gpt-4o-mini` | `deepseek-chat`（日常）/ `deepseek-reasoner`（推理）。**以控制台当前可用模型为准**，写进 `DEEPSEEK_MODEL` 环境变量，示例不硬编码 |
 | 鉴权 | `Authorization: Bearer <key>` | 完全相同 |
 | 请求体 | `model` + `messages` + 参数 | 完全相同 |
 
@@ -86,6 +86,10 @@ key = os.environ["DEEPSEEK_API_KEY"]  # 取不到会直接抛错，防止悄悄�
 
 两种方式发的是**同一个 HTTP 请求**，SDK 只是帮你封装了鉴权、序列化、流式解析。
 
+> ⚠️ 排错时最容易走的两条歪路：
+> 1. 遇到证书错误就加 `httpx.Client(verify=False)` 或 `verify=False`。这等于关掉 TLS 校验，中间人可以拿走你的 key。正确做法是升级 `certifi` / 配置企业根证书 / 用系统信任库（本仓库 `truststore` 已装）。
+> 2. 把 `base_url`、`model` 硬编码进代码。换供应商时就会漏改一处。全部走环境变量。
+
 ---
 
 ## 二、示例
@@ -132,11 +136,11 @@ SDK 流式（[chat_sdk.py](examples/chat_sdk.py)）：
 
 ```python
 client = OpenAI(
-    api_key=os.environ["DEEPSEEK_API_KEY"],
-    base_url="https://api.deepseek.com",   # 换 OpenAI 就删掉这行
+    api_key=api_key,
+    base_url=os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
 )
 stream = client.chat.completions.create(
-    model="deepseek-chat",
+    model=os.environ.get("DEEPSEEK_MODEL", "deepseek-chat"),
     messages=[...],
     stream=True,
 )
@@ -147,6 +151,8 @@ for chunk in stream:
 ```
 
 注意 SDK 的 `stream=True` 返回值直接可迭代，内部已经帮你解析好了 SSE —— 省掉你手写的解析代码。
+
+另外：部分模型会在 `message` 里额外返回 `reasoning_content`（思考过程）。它**不是**给用户看的答案，也不该直接拼进 UI。阶段 4 会专门区分"模型的内部推理"与"可审计的事件轨迹"。
 
 ---
 
@@ -162,21 +168,10 @@ for chunk in stream:
 
 ### 编程题
 
-**题 1（翻译助手）**：改 `chat_once.py` —— system 消息改成"你是一个中英互译助手，只输出译文，不要解释"，user 消息放一句中文，运行后打印译文和 token 用量。
+**题 1（翻译助手）**：完成 [chat_once.py](exercise/chat_once.py) —— system 消息改成"你是一个中英互译助手，只输出译文，不要解释"，user 消息放一句中文，运行后打印译文和 token 用量。
 
-**题 2（命令行聊天）**：改 `chat_stream.py` —— 用 `input()` 循环接收用户输入，流式返回回答，输入 `exit` 退出。要求维护 `messages` 历史列表（每轮把 user 和 assistant 消息都追加进去），让模型能记住上下文。
+**题 2（命令行聊天）**：完成 [chat_stream.py](exercise/chat_stream.py) —— 用 `input()` 循环接收用户输入，流式返回回答，输入 `exit` 退出。要求维护 `messages` 历史列表（每轮把 user 和 assistant 消息都追加进去），让模型能记住上下文。
 
-**题 3（选做，对比推理模型）**：用 `deepseek-reasoner` 模型问同一个数学题，和 `deepseek-chat` 对比输出差异。观察响应里是否多了 `reasoning_content` 字段（思考过程）。
+**题 3（选做，对比推理模型）**：完成 [chat_sdk.py](exercise/chat_sdk.py)，用 `deepseek-reasoner` 和 `deepseek-chat` 回答同一个数学题并对比输出差异。观察响应里是否多了 `reasoning_content` 字段（思考过程）。
 
-验收标准：三种示例都能跑通；能说出 OpenAI 兼容协议的含义；`.env` 里的 key 没有出现在任何代码或 git 提交中。
-
-
-answer
-选择题：
-1. base_url 和 model name，协议一致，所以只需要修改 api 地址和模型名称
-2. 应该放在本地 .env 文件，为了避免泄露导致 token 被盗刷
-3. 非流式响应里，回答内容在 choices，token 用量在 usage
-4. 通过 stream 字段开启流式，流式响应里的内容字段叫 delta.content
-5. `response.raise_for_status()` 的作用是非 2xx 抛异常，避免拿到错误页还硬解析
-
-编程题：
+验收标准：完成的练习脚本都能跑通；能说出 OpenAI 兼容协议的含义；`.env` 里的 key 没有出现在任何代码或 git 提交中。

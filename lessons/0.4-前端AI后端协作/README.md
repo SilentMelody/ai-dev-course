@@ -239,15 +239,10 @@ with httpx.stream("POST", f"{DEEPSEEK_BASE_URL}/chat/completions",
 ### 选择题（说明理由）
 
 1. 为什么前端不能直接调 DeepSeek API，而必须经过自己的后端？（提示：key、改供应商、加功能）
-避免 api key 暴露在浏览器，修改供应商或者模型时，只需要改服务端即可，如果要加一些额外的字段和参数，在自己的后端包装更方便
 2. `EventSource` 为什么不能用来消费本课的 `/v1/chat` 流式接口？
-`EventSource`只支持get方法的请求，llm 请求一般为 post，因为要包含 messages，长度较大
 3. 浏览器跨域 POST 前，什么情况下会先发 `OPTIONS` 预检？服务端需要回什么？
-带自定义头时会先发 `OPTIONS` 预检，服务器需要返回预检结果，如 2xx 的状态码表示可以真正发送
 4. 流式响应的 `Content-Type` 是什么？结束标记是什么？事件之间靠什么分隔？
-流式响应的 `Content-Type` 是`text/event-stream` 结束标记是 [DONE] `\n\n`
 5. 前端读流式响应用 `response.json()` 还是 `response.body.getReader()`？"停止生成"用哪个 API 实现？
-前端读流式响应用`response.body.getReader()`，"停止生成"用 AbortController.abort()
 
 ### 简答题
 
@@ -255,11 +250,11 @@ with httpx.stream("POST", f"{DEEPSEEK_BASE_URL}/chat/completions",
 
 ### 编程题
 
-**题 1（后端）**：在 `exercise/server.py` 里把 `temperature` 和 `max_tokens` 从前端请求透传给 DeepSeek。验收：用 README 里的 curl 命令验证 `max_tokens` 生效（回答明显变短）。
+**题 1（后端）**：在 [server.py](exercise/server.py) 里把 `temperature` 和 `max_tokens` 从前端请求透传给 DeepSeek。验收：用 README 里的 curl 命令验证 `max_tokens` 生效（回答明显变短）。
 
 **题 2（后端，选做）**：给 `/v1/chat` 加参数校验——`messages` 缺失或为空时返回 400，而不是把空数组发给上游。验收：`curl -d '{"messages":[]}'` 得到 400 + 明确错误信息。
 
-**题 3（前端）**：在 `exercise/frontend/src/App.jsx` 里实现"停止生成"按钮（AbortController 三件套：创建、传 signal、abort）。验收：生成中点"停止"，界面立即停住并提示"已停止生成"，后端日志同步断开连接。
+**题 3（前端）**：在 [App.jsx](exercise/frontend/src/App.jsx) 里实现"停止生成"按钮（AbortController 三件套：创建、传 signal、abort）。验收：生成中点"停止"，界面立即停住并提示"已停止生成"，后端日志同步断开连接。
 
 **题 4（前端，选做）**：加一个"流式/非流式"切换。`stream=false` 时后端返回完整 JSON（含 `usage` token 用量），前端一次性渲染。验收：对比两种模式的首字延迟、打字机效果、能否中途停止，并说出你的结论。
 

@@ -183,25 +183,25 @@ python3 lessons/1.5-结构化输出/examples/deepseek_json_mode.py
 
 ### 选择题（说明理由）
 
-1. JSON mode 最准确的作用是什么？C 设置输出内容格式，但无法保证字段和取值符合要求，仍需校验
+1. JSON mode 最准确的作用是什么？
    A. 保证所有字段都符合业务规则
    B. 让模型自动查数据库
    C. 让输出通常成为可解析 JSON 对象，但字段仍需校验
    D. 让模型永远不产生幻觉
 
-2. 对“退款 / 物流 / 商品 / 其他”这类固定分类，schema 中更合适的写法是？B 将合法取值都枚举出来
+2. 对“退款 / 物流 / 商品 / 其他”这类固定分类，schema 中更合适的写法是？
    A. `{"type": "string"}`
    B. `{"type": "string", "enum": ["refund", "logistics", "product", "other"]}`
    C. `{"type": "number"}`
    D. 不需要该字段
 
-3. 模型返回 `{"amount": "199"}`，下列说法正确的是？A 结构合法，但 amount 值为字符串，不符合数字的要求
+3. 模型返回 `{"amount": "199"}`，下列说法正确的是？
    A. 它是合法 JSON，但不符合 amount 为 number 的数据契约
    B. 它不是合法 JSON
    C. 只要 temperature 为 0 就一定没问题
    D. 应直接把它写入支付接口
 
-4. 结构化输出后还要做业务校验，主要因为？B 只能保证结构准确，不能保证消费侧取值类型的准确性
+4. 结构化输出后还要做业务校验，主要因为？
    A. schema 会让模型完全不能输出
    B. 字段形状正确不代表金额、权限、事实或业务状态正确
    C. JSON 无法被 Python 解析
@@ -210,24 +210,9 @@ python3 lessons/1.5-结构化输出/examples/deepseek_json_mode.py
 ### 简答题
 
 1. 为“从售后文本抽取订单号、金额、问题类型”设计一个 JSON 数据契约：字段、类型、允许值、缺失值如何表示？
-```json
-schema = {
-    "type": "object",
-    "properties": {
-        "order_id": {"type": "string"},
-        "amount": {"type": "number"},
-        "question_type": {"type": "string", "enum": ["refund", "logistics", "product", "other"]},
-    },
-    "required": ["order_id", "question_type"],
-    "additionalProperties": False,
-}
-```
 2. JSON mode 与 JSON schema 的约束能力有何不同？
-JSON mode 不保证字段名、必填项、枚举和业务含义正确，而 JSON schema 通常会按 schema 限定对象形状和字段类型
 3. 为什么 `json.loads` 成功后仍不能直接把结果用于退款或删除操作？
-json.loads 只能校验字段是否符合 json 格式，而无法保证字段值一定符合业务要求，所以在使用数据进行操作之前，还需对字段属性和值做一次校验
 4. 当模型返回不符合 schema 的内容时，给出一个有限、可观测的处理策略。
-先确认不同模型对 schema 的支持差异，此外调用模型时可加上进行有限次数重试（比如3次），并且在每次失败时把不符合要求的属性或值打印到日志中
 
 ### 编程题
 
@@ -254,5 +239,3 @@ python3 lessons/1.5-结构化输出/exercise/order_contract.py
 ### 观察记录
 
 给一个你熟悉的 AI 功能设计 3～5 个字段的 JSON 契约，并说明其中一个字段为什么需要枚举、范围或 `null`。
-
-本题忽略

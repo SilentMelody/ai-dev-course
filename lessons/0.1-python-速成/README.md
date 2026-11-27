@@ -240,17 +240,9 @@ const longMessages = messages.filter(m => (m.content || "").length > 5);
 console.log(longMessages.map(m => m.role).join(", "));
 ```
 
-```python
-messages = [
-  { "role": "user", "content": "你好" },
-  { "role": "assistant", "content": "你好，有什么可以帮你？" },
-  { "role": "user", "content": "帮我总结这段文字" },
-]
-longMessages = [m for m in messages if len(m.get("content", "")) > 5]
-print(", ".join(m.get("content", "") for m in longMessages))
-```
-
 **题 2（小工具）**：写一个函数 `count_words(text: str) -> dict`，统计每个单词出现次数（忽略大小写、忽略标点），然后读入 `examples/messages.json`，统计所有 `content` 里出现最多的 3 个词并打印。
+
+从项目根目录运行 [题 1](exercise/quiz1.py) 和 [题 2](exercise/quiz2.py) 的练习脚本。
 
 验收标准：
 
@@ -260,37 +252,3 @@ print(", ".join(m.get("content", "") for m in longMessages))
 - 用到 `dict.get` 或 `collections.Counter`。
 
 完成后把代码贴给我，我批改并讲评。
-
-```python
-import json
-import sys
-from pathlib import Path
-
-def load_messages(path: str) -> list[dict]:
-    """读取 JSON 文件，返回消息列表。"""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, list):
-        raise ValueError("JSON 顶层必须是数组")
-    return data
-
-def count_words(text: str) -> dict:
-    words = text.split(" ")
-    count_word = {}
-    for word in words
-        count_word[word] = count_word.get(word, 0) + 1
-    return count_word
-
-def main() -> None:
-    path = sys.argv[1] if len(sys.argv) > 1 else "examples/messages.json"
-    messages = load_messages(path)
-
-    count_word_all = {}
-    for message in messages
-        count_word = count_words(message.get("content", ""))
-        for word in count_word
-            count_word_all[word] = count_word_all.get(word, 0) + count_word[word]
-    print(sorted(count_word_all.items(), key=lambda x: x[1], reverse=True)[:3])
-
-if __name__ == "__main__":
-    main()
-```

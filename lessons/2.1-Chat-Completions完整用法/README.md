@@ -190,25 +190,25 @@ python3 lessons/2.1-Chat-Completions完整用法/examples/deepseek_chat_complete
 
 ### 选择题（说明理由）
 
-1. 收到 HTTP 200 是否表示模型回答一定正确、完整？ B HTTP 200 只是 HTTP 响应成功，不代表回答内容的完整和准确
+1. 收到 HTTP 200 是否表示模型回答一定正确、完整？
    A. 是，200 代表一切成功
    B. 否，还要检查响应形状、finish_reason 和业务规则
    C. 是，只要 temperature=0
    D. 是，只要有 usage
 
-2. `finish_reason="length"` 最应该触发什么处理？C 此时答案被截断，并不完整，不可直接按照正常完整回答来处理
+2. `finish_reason="length"` 最应该触发什么处理？
    A. 直接把结果写入数据库
    B. 认为模型自然结束
    C. 标记输出可能不完整，避免直接用于完整性敏感任务
    D. 把 temperature 调高
 
-3. 用户说“模型上一次已经答过了，为什么还要把历史带上？”最准确的回答是？B 大模型没有记忆，每次问答都是独立的，必须携带历史才能理解上下文
+3. 用户说“模型上一次已经答过了，为什么还要把历史带上？”最准确的回答是？
    A. 模型会永久记忆每个 HTTP 请求
    B. Chat Completions 每次请求独立，历史需由应用重新传入
    C. usage 会自动包含所有历史
    D. 只在 stream=True 时需要历史
 
-4. 对 429 限流或短暂 5xx，以下做法更合理的是？B 此时虽然接口返回失败，但不代表参数或者提示词有错误，可以写入日志后有限退避重试
+4. 对 429 限流或短暂 5xx，以下做法更合理的是？
    A. 无限立即重试
    B. 记录错误后有限退避重试
    C. 忽略错误，按成功继续解析
@@ -217,19 +217,9 @@ python3 lessons/2.1-Chat-Completions完整用法/examples/deepseek_chat_complete
 ### 简答题
 
 1. 写出一次非流式请求至少需要的 `model`、`messages`、`stream`，并说明 `temperature` 和 `max_tokens` 分别控制什么。
-`model`是制定大模型使用哪个具体的模型版本，`messages`是包含对话和 system 的历史上下文，`stream`是告诉模型api是否使用流式返回
-`temperature`控制模型在思考时输出的稳定性，值越低越稳定，值越高越发散，`max_tokens`控制模型输出的最大长度，避免回答内容过长，超出的部分会被截断
 2. `finish_reason`、`usage` 与 `content` 各有什么作用？为什么三者都要读取？
-`finish_reason`是返回模型回答结束的原因，正常结束/超出长度被截断/需要插入工具调用
-`usage`是返回本轮问答中的token消耗情况，可以用于计算模型支出
-`content`是模型返回的真正回答内容部分
-三者分工不同，各自有各自的作用，所以都要读取
 3. 为什么不能在前端直接调用带有 API key 的模型接口？请写出一种更安全的架构。
-1）会泄漏模型 API key，导致 token 被盗用
-2）前端跟后端分工不同，历史会话拼接、权限验证等适合放在后端处理
-安全的架构：前端负责显示对话历史和提交用户输入内容，后端负责读取 api key，拼接 prompt 并调用模型 api，然后返回前端
 4. 设计 429 限流的处理策略：重试次数、等待方式、日志字段和用户兜底文案。
-例如最多重试 3 次、指数退避加随机抖动、记录状态码/请求 ID/模型/耗时、最终提示“服务繁忙，请稍后重试”。
 
 ### 编程题
 
@@ -256,4 +246,3 @@ python3 lessons/2.1-Chat-Completions完整用法/exercise/chat_contract.py
 ### 观察记录
 
 任选一次真实 API 调用，记录 model、temperature、max_tokens、finish_reason 与 usage；再写下如果回答被 `length` 截断，产品界面应该怎样提示用户。
-本题忽略

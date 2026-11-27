@@ -53,8 +53,8 @@ def build_deepseek_body(payload: dict) -> dict:
         "model": payload.get("model", DEEPSEEK_MODEL),
         "messages": payload.get("messages", []),
         "stream": bool(payload.get("stream", True)),
-        "temperature": payload.get("temperature", 0.7),
-        "max_tokens": payload.get("max_tokens", 1024),
+        "temperature": 0.7,
+        "max_tokens": 1024,
     }
 
 
@@ -122,12 +122,6 @@ class Handler(BaseHTTPRequestHandler):
         # 应返回 400 而不是把空 messages 发给上游模型。
 
         body = build_deepseek_body(payload)
-        print(body)
-
-        if not payload.get("messages") or not isinstance(payload.get("messages"), list) or len(payload.get("messages")) == 0:
-            self._send_json(400, {"error": "messages 字段缺失或为空"})
-            return
-
         try:
             if payload.get("stream", True):
                 self._proxy_stream(body)

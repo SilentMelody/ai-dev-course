@@ -40,10 +40,7 @@ export default function App() {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [streaming, setStreaming] = useState(false)
-  const [isStream, setIsStream] = useState(true)
   const [error, setError] = useState('')
-  const [isStopped, setIsStopped] = useState(false)
-  const controller = useRef(null)
   const bottomRef = useRef(null)
 
   useEffect(() => {
@@ -70,51 +67,32 @@ export default function App() {
     // 3) catch 里判断 err.name === 'AbortError'，提示"已停止生成"
     // 参考 examples/frontend/src/App.jsx 的完整实现。
     setStreaming(true)
-    controller.current = new AbortController()
     try {
       const response = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history, stream: isStream, temperature: 0.7, max_tokens: 1024 }),
+        body: JSON.stringify({ messages: history, stream: true, temperature: 0.7, max_tokens: 1024 }),
         // TODO 题 3：在这里加 signal: controller.signal
-        signal: controller.current?.signal,
       })
       if (!response.ok) {
         const detail = await response.text()
         throw new Error(`HTTP ${response.status}：${detail.slice(0, 200)}`)
       }
-      if (isStream) {
-        await consumeSSE(response, ({ reasoning, content }) => {
-          setMessages((prev) => {
-            const next = [...prev]
-            const last = next[next.length - 1]
-            next[next.length - 1] = {
-              ...last,
-              reasoning: last.reasoning + reasoning,
-              content: last.content + content,
-            }
-            return next
-          })
-        })
-      } else {
-        const data = await response.json()
+      await consumeSSE(response, ({ reasoning, content }) => {
         setMessages((prev) => {
           const next = [...prev]
           const last = next[next.length - 1]
           next[next.length - 1] = {
             ...last,
-            content: last.content + data.choices[0].message.content,
+            reasoning: last.reasoning + reasoning,
+            content: last.content + content,
           }
           return next
         })
-      }
+      })
     } catch (err) {
       // TODO 题 3：先判断 AbortError，再走通用错误提示
-      if (err.name === 'AbortError') {
-        setError('已停止生成')
-      } else {
-        setError(`请求失败：${err.message}`)
-      }
+      setError('请求失败：' + err.message)
     } finally {
       setStreaming(false)
     }
@@ -124,16 +102,6 @@ export default function App() {
     if (streaming) return
     setMessages([])
     setError('')
-  }
-
-  function handleStop() {
-    if (!streaming) return
-    controller.current.abort()
-    setIsStopped(true)
-  }
-
-  function handleStreamChange(e) {
-    setIsStream(e.target.checked)
   }
 
   return (
@@ -169,7 +137,6 @@ export default function App() {
         {/* TODO 题 4（选做）：加一个"流式/非流式"切换。
             stream=false 时后端返回普通 JSON（完整 content + usage 字段），
             对比首字延迟、打字机效果、能否中途停止。 */}
-        <div><input type="checkbox" checked={isStream} onChange={handleStreamChange} /> 流式</div>
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -179,9 +146,7 @@ export default function App() {
         />
         {streaming ? (
           // TODO 题 3：把这里的禁用按钮换成"停止"按钮，点击触发 abort()
-          <button type="button" onClick={handleStop}>
-            停止生成
-          </button>
+          <button type="button" disabled>生成中…</button>
         ) : (
           <button type="submit">发送</button>
         )}

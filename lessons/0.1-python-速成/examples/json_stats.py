@@ -14,7 +14,8 @@ def load_messages(path: str) -> list[dict]:
 
 
 def main() -> None:
-    path = sys.argv[1] if len(sys.argv) > 1 else "messages.json"
+    # 默认读同目录的 messages.json：不依赖当前工作目录
+    path = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).with_name("messages.json"))
     messages = load_messages(path)
 
     # 列表推导：等价 JS 的 .map()

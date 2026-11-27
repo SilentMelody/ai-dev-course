@@ -157,11 +157,11 @@ async with httpx.AsyncClient() as client:
 
 ### 编程题
 
-**题 1**：在 `sse_client.py` 基础上，把完整回复拼接成一个字符串，最后打印"完整回复：xxx（共 N 个 chunk）"。
+**题 1**：在 [sse_client.py](exercise/sse_client.py) 中，把完整回复拼接成一个字符串，最后打印"完整回复：xxx（共 N 个 chunk）"。
 
-**题 2**：改造 `mock_sse_server.py` —— 解析请求体里的 `messages`，取最后一条 `role == "user"` 的消息内容，把流式回复改成 `你说的是：{content}`（按每 2 个字一个 chunk 推）。提示：`json.loads(self.rfile.read(length))`。
+**题 2**：完成 [mock_sse_server.py](exercise/mock_sse_server.py) —— 解析请求体里的 `messages`，取最后一条 `role == "user"` 的消息内容，把流式回复改成 `你说的是：{content}`（按每 2 个字一个 chunk 推）。提示：在 `reply_chunks` 中用 `json.loads(raw_body)` 解析请求体。
 
-**题 3（选做）**：写一个异步客户端，用 `asyncio.gather` 同时请求两个不同问题，观察两个流交错到达。
+**题 3（选做）**：完成 [sse_client_async.py](exercise/sse_client_async.py)，用 `asyncio.gather` 同时请求两个不同问题，观察两个流交错到达。
 
 验收标准：能自己启动服务端 + 客户端看到逐字输出；能说出 SSE 三要素；能解释为什么流式必须用 `httpx.stream`。
 

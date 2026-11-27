@@ -182,7 +182,7 @@ python3 lessons/2.2-流式输出/examples/deepseek_stream_complete.py
 
 ### 示例 3：前端打字机与停止按钮
 
-可复习 [0.4 练习前端](../0.4-前端AI后端协作/exercise/frontend/src/App.jsx)：其中的 `consumeSSE` 负责分帧，`AbortController` 负责停止。建议读完本课后自行重写一次。
+可复习 [0.4 前端示例](../0.4-前端AI后端协作/examples/frontend/src/App.jsx)：其中的 `consumeSSE` 负责分帧，`AbortController` 负责停止。建议读完本课后自行重写一次。
 
 ---
 
@@ -190,25 +190,25 @@ python3 lessons/2.2-流式输出/examples/deepseek_stream_complete.py
 
 ### 选择题（说明理由）
 
-1. 为什么不能把每次 `reader.read()` 的结果直接 `JSON.parse`？A 流式返回的JSON串可能不完整，直接 parse 可能报错
+1. 为什么不能把每次 `reader.read()` 的结果直接 `JSON.parse`？
    A. 网络块与 SSE / JSON 边界不保证对齐
    B. JSON 只能在服务端解析
    C. 流式没有 JSON
    D. 因为 temperature 太高
 
-2. 下面哪个字段应追加到已显示文本？ B
+2. 下面哪个字段应追加到已显示文本？
    A. `choices[0].message.content`
    B. `choices[0].delta.content`
    C. `usage.total_tokens`
    D. `finish_reason`
 
-3. 用户点击停止后，浏览器中最可能捕获到什么错误名称？ B
+3. 用户点击停止后，浏览器中最可能捕获到什么错误名称？
    A. `SyntaxError`
    B. `AbortError`
    C. `DoneError`
    D. `TokenError`
 
-4. 网络连接关闭但没有收到 `[DONE]` 时，最稳妥的处理是？ C 可视为回答中断，可显示已接受部分并提供重试
+4. 网络连接关闭但没有收到 `[DONE]` 时，最稳妥的处理是？
    A. 视为完整结果
    B. 删除所有已显示文字
    C. 保留部分文字并标记生成中断，提供重试

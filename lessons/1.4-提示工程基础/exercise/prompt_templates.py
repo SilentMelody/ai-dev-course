@@ -19,15 +19,7 @@ def build_summary_prompt(article: str, max_bullets: int) -> str:
     - 要求每条以 "- " 开头。
     """
 
-    if not isinstance(article, str) or not article.strip():
-        raise ValueError("article 不能是空白字符串")
-    if not isinstance(max_bullets, int) or max_bullets < 1 or max_bullets > 5:
-        raise ValueError("max_bullets 必须是在 1 到 5 之间的整数")
-    return f"""
-    任务：将 article 中的内容摘要提取，保留明确信息，资料不足时不要猜测
-    输入：<article>{article}</article>
-    输出：{max_bullets}条，每条以 "- " 开头，每条中间换行符，结尾不换行
-    """
+    raise NotImplementedError("请完成 build_summary_prompt")
 
 
 def build_intent_prompt(question: str) -> str:
@@ -39,20 +31,7 @@ def build_intent_prompt(question: str) -> str:
     - 包含两个示例：缺少配件 → 商品；物流一周未更新 → 物流。
     - 最后一组必须是当前 question，且以 "分类：" 结束，方便模型续写。
     """
-    if not isinstance(question, str) or not question.strip():
-        raise ValueError("question 不能为空")
-    return f"""
-    任务：将 question 中的内容分类，参考示例，分类只能是：退款、物流、商品、其他这四种的其中一种，不要自己创造分类
-    示例1：
-    输入：缺少配件
-    输出：分类：商品
-    示例2：
-    输入：物流一周未更新
-    输出：分类：物流
-    当前问题：
-    输入：<question>{question}</question>
-    输出：分类：
-    """ 
+    raise NotImplementedError("请完成 build_intent_prompt")
 
 
 def build_review_prompt(review: str) -> str:
@@ -66,29 +45,7 @@ def build_review_prompt(review: str) -> str:
     - 输出严格两行：结论：<需要/不需要>，依据：<原文事实>。
     """
 
-    if not isinstance(review, str) or not review.strip():
-        raise ValueError("review 不能是空白字符串")
-    return f"""
-    任务：将 review 中的内容提取明确事实，判断是否需要人工跟进，并按照格式输出结果。
-    规则：原文中包含“退款”“投诉”或“破损”等关键词时为“需要”，否则为“不需要”
-    输出：输出严格两行：结论：<需要/不需要>，依据：<原文事实>
-    示例1：
-    输入：收到的杯子已经破损，我想申请退款。
-    输出：
-    ```
-    结论：需要
-    依据：破损
-    ```
-    示例2：
-    输入：杯子很好看。
-    输出：
-    ```
-    结论：不需要
-    依据：没有提到退款、投诉或破损等关键词
-    ```
-    输入：<review>{review}</review>
-    输出：
-    """
+    raise NotImplementedError("请完成 build_review_prompt")
 
 
 def main() -> None:

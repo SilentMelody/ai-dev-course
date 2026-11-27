@@ -27,18 +27,7 @@ def build_order_schema() -> dict[str, Any]:
     - required 包含所有字段，additionalProperties 为 False。
     """
 
-    return {
-        "type": "object",
-        "properties": {
-            "order_id": {"type": "string"},
-            "intent": {"type": "string", "enum": sorted(ALLOWED_INTENTS)},
-            "amount": {"type": ["number", "null"]},
-            "needs_human": {"type": "boolean"},
-            "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-        },
-        "required": sorted(REQUIRED_FIELDS),
-        "additionalProperties": False,
-    }
+    raise NotImplementedError("请完成 build_order_schema")
 
 
 def validate_order(data: Any) -> None:
@@ -52,31 +41,7 @@ def validate_order(data: Any) -> None:
     - confidence 必须为 0 到 1 的数字；bool 不能当作数字。
     """
 
-    if not isinstance(data, dict):
-        raise ValueError("data 必须是字典")
-    if not data.keys() == REQUIRED_FIELDS:
-        raise ValueError("data 的字段集合必须与 REQUIRED_FIELDS 完全一致")
-    if not isinstance(data["order_id"], str) or not data["order_id"].strip():
-        raise ValueError("order_id 必须是非空字符串")
-    intent = data["intent"]
-    if not isinstance(intent, str) or intent not in ALLOWED_INTENTS:
-        raise ValueError("intent 必须是允许范围内的字符串")
-    amount = data["amount"]
-    if amount is not None and (
-        isinstance(amount, bool)
-        or not isinstance(amount, (int, float))
-        or amount < 0
-    ):
-        raise ValueError("amount 必须为非负数字或 None")
-    if not isinstance(data["needs_human"], bool):
-        raise ValueError("needs_human 必须是 bool")
-    confidence = data["confidence"]
-    if (
-        isinstance(confidence, bool)
-        or not isinstance(confidence, (int, float))
-        or not 0 <= confidence <= 1
-    ):
-        raise ValueError("confidence 必须为 0 到 1 的数字")
+    raise NotImplementedError("请完成 validate_order")
 
 
 def parse_order_json(content: str) -> dict[str, Any]:
@@ -88,14 +53,7 @@ def parse_order_json(content: str) -> dict[str, Any]:
     - 调用 validate_order(data)，成功后返回 data。
     """
 
-    if not isinstance(content, str) or not content.strip():
-        raise ValueError("content 必须是非空字符串")
-    try:
-        data = json.loads(content)
-    except json.JSONDecodeError:
-        raise ValueError("content 必须是有效的 JSON 字符串")
-    validate_order(data)
-    return data
+    raise NotImplementedError("请完成 parse_order_json")
 
 
 def main() -> None:

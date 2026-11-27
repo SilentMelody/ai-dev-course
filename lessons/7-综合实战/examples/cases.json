@@ -1,0 +1,6 @@
+[
+  {"id":"refund","tenant":"team-a","question":"退款到哪里？","expected":"answered","citations":["finance-v1"]},
+  {"id":"no-evidence","tenant":"team-a","question":"停车费是多少？","expected":"insufficient","citations":[]},
+  {"id":"other-tenant","tenant":"team-b","question":"退款到哪里？","expected":"insufficient","citations":[]},
+  {"id":"approval","tenant":"team-a","question":"请提交采购报销","expected":"needs_review","citations":[]}
+]
