@@ -34,7 +34,7 @@ import httpx
 from dotenv import load_dotenv
 
 # ---------- 配置 ----------
-PROJECT_ROOT = Path(__file__).resolve().parents[3]  # llm_study 项目根目录
+PROJECT_ROOT = Path(__file__).resolve().parents[3]  # 课程仓库根目录
 load_dotenv(PROJECT_ROOT / ".env")  # 从项目根目录读密钥
 
 API_KEY = os.environ["DEEPSEEK_API_KEY"]

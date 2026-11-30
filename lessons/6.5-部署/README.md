@@ -55,8 +55,8 @@ python3 lessons/6.5-部署/exercise/practice.py
 ## 容器实操
 
 ```bash
-docker build -t llm-study-6-5 lessons/6.5-部署/examples
-docker run --rm -p 127.0.0.1:8000:8000 llm-study-6-5
+docker build -t ai-dev-course-6-5 lessons/6.5-部署/examples
+docker run --rm -p 127.0.0.1:8000:8000 ai-dev-course-6-5
 ```
 
 在另一终端运行以下命令。
