@@ -4,9 +4,15 @@
 评估与部署，最后完成一个能演示、能讲清楚的作品。
 
 - 课程路线与周期：[学习计划](docs/学习计划.md)
-- 课程目录（45 课）：[lessons/README.md](lessons/README.md)
+- 课程目录（42 个课程单元）：[lessons/README.md](lessons/README.md)
 - 改造记录与后续路线：[课程优化说明](docs/课程优化说明.md)
 - 阶段验收标准：[阶段 2](docs/阶段2验收.md)、[阶段 3](docs/阶段3验收.md)、[阶段 4](docs/阶段4验收.md)、[阶段 5](docs/阶段5验收.md)、[阶段 6](docs/阶段6验收.md)
+
+## 网页学习手册
+
+用浏览器打开 [学径 · AI 应用开发学习手册](web/index.html)，从课程地图选一课即可开始。网页包含 8 个阶段的 42 个单元，可以离线阅读讲义、查看示例源码、操作教学实验和回答随堂题。收藏、笔记和手动标记的学习进度保存在当前浏览器，与命令行练习验收分别记录。
+
+也可以在项目根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1 --directory web`，然后访问 <http://127.0.0.1:8080/>。课程讲义或源码更新后，使用装有 `markdown-it-py` 的 Python 运行 `python web/build.py` 刷新离线内容。
 
 ## 这套课的特点
 
@@ -16,6 +22,8 @@
 3. **前端是主线之一**：Python 课程 + TS/Next.js 支线（[0.5](lessons/0.5-TS-AI-SDK/README.md)），
    流式 UI、工具结果卡片、轨迹面板都是可交付物。
 4. **评估优先**：检索有 hit@k / MRR，生成有配对评估与 judge 校准，不是"感觉还行"。
+5. **抗枯燥设计**：每课按「猜 → 跑 → 改 → 测」20 分钟闭环组织，`study.py` 负责推下一步、判验收、记进度。
+   方法见 [学习方法](docs/学习方法.md)。
 
 ## 快速开始
 
@@ -34,6 +42,9 @@ export HF_ENDPOINT=https://hf-mirror.com
 
 # 4. 第一课
 python3 lessons/0.3-LLM-API-接入/examples/chat_once.py
+
+# 5. 之后每天从这里开始
+python3 study.py
 ```
 
 ## 课程地图

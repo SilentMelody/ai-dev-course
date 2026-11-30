@@ -15,3 +15,6 @@ dist/
 
 # 模型缓存（fastembed / HuggingFace）
 .cache/
+
+# 学习进度与笔记（本地个人数据）
+.study/

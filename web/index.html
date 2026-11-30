@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#123e35" />
+    <title>学径 · AI 应用开发学习手册</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="courses.js"></script>
+    <script defer src="sources.js"></script>
+    <script defer src="fieldnotes.js"></script>
+    <script defer src="art.js"></script>
+    <script defer src="scenarios.js"></script>
+    <script defer src="labs.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到课程内容</a>
+    <div class="layout">
+      <aside id="sidebar" aria-label="学习导航"></aside>
+      <div class="workspace">
+        <header id="top"></header>
+        <main id="main" tabindex="-1"></main>
+      </div>
+    </div>
+    <dialog id="finder" aria-label="搜索课程">
+      <div class="search-head">
+        <span id="find-icon"></span
+        ><input
+          id="query"
+          type="search"
+          placeholder="输入课号、主题或知识点…"
+          aria-label="搜索课程"
+        /><button id="close-search" class="key">Esc</button>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <dialog id="source-dialog" aria-label="课程源文件">
+      <div class="source-head">
+        <b id="source-name"></b><button id="close-source" class="outline">关闭</button>
+      </div>
+      <pre id="source-code"></pre>
+    </dialog>
+    <div id="shade" hidden></div>
+    <noscript>请启用 JavaScript 以浏览离线课程和互动练习。</noscript>
+  </body>
+</html>
