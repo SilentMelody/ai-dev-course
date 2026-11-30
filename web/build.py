@@ -53,19 +53,20 @@ for readme in folders:
     env = {"folder": folder}
     tokens = md.parse(body, env)
     # Split at actual headings, preserving fenced code, tables and nested lists.
-    sections, heading, content = [], "课前说明", []
+    sections, heading, level, content = [], "课前说明", 2, []
     for i, tok in enumerate(tokens):
         if tok.type == "heading_open" and tok.tag in {"h2", "h3"}:
             if content or heading != "课前说明":
-                sections.append({"heading": heading, "html": md.renderer.render(content, md.options, env)})
+                sections.append({"heading": heading, "level": level, "html": md.renderer.render(content, md.options, env)})
             heading = tokens[i + 1].content
+            level = int(tok.tag[1])
             content = []
         elif tok.type == "inline" and i and tokens[i-1].type == "heading_open" and tokens[i-1].tag in {"h2", "h3"}:
             continue
         elif not (tok.type == "heading_close" and tok.tag in {"h2", "h3"}):
             content.append(tok)
     if content:
-        sections.append({"heading": heading, "html": md.renderer.render(content, md.options, env)})
+        sections.append({"heading": heading, "level": level, "html": md.renderer.render(content, md.options, env)})
     courses.append({"id": lesson_id(folder), "title": title.split("（")[0].strip(), "fullTitle": title,
                     "folder": folder.name, "sections": sections})
 for name, data in [("courses", courses), ("sources", source)]:

@@ -900,6 +900,21 @@ textarea {
 .reading[open] > summary .icon {
   transform: rotate(180deg);
 }
+.prep-next {
+  margin-top: 16px;
+}
+.lecture-practice {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.reading-children {
+  margin: 0 0 12px 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.reading-children > .reading:first-child {
+  border-top: 0;
+}
 .reading.goals {
   padding: 0 22px;
   margin-top: 15px;
@@ -971,17 +986,12 @@ textarea {
 .reading th {
   background: #edf2e9;
 }
-.note textarea,
 .controls textarea {
   width: 100%;
   display: block;
   margin: 9px 0 4px;
   resize: vertical;
   min-height: 72px;
-}
-.note small {
-  font-size: 11px;
-  color: var(--muted);
 }
 .lesson-end {
   border-top: 1px solid var(--line);
@@ -1350,4 +1360,83 @@ dialog::backdrop {
   height: 100%;
   display: block;
   background: #779b70;
+}
+
+.api-panel {
+  max-width: 680px;
+}
+.study-field {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 620;
+}
+.study-input {
+  width: 100%;
+  display: block;
+  background: #fcfdf9;
+  color: var(--ink);
+  border: 1px solid #bccbb9;
+  border-radius: 6px;
+  padding: 9px 11px;
+}
+.key-entry {
+  cursor: text;
+  text-align: left;
+  color: var(--muted);
+}
+textarea.study-input {
+  resize: vertical;
+}
+.practice-code textarea,
+#deepseek-key {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.api-panel .field-hint {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.study-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.practice-form {
+  min-width: 0;
+  padding: 0 12px 12px;
+  margin: 10px 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f5f7f0;
+}
+.practice-form .study-input {
+  max-width: 100%;
+}
+.study-actions button:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+.study-actions [hidden] {
+  display: none;
+}
+.practice-review {
+  background: #eff3eb;
+}
+.practice-review.ok {
+  background: #e3efdc;
+}
+.practice-review.retry {
+  background: #faf0e3;
+}
+.practice-review a {
+  text-decoration: underline;
+}
+.review-text {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

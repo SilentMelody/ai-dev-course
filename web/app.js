@@ -2,6 +2,7 @@
 const paths = {
   brand: '<path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 1 1-3 3-1-1-3 3"/>',
   bookmark: '<path d="M6 4h12v17l-6-4-6 4z"/>',
   book: '<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>',
   map: '<path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/>',
@@ -40,20 +41,24 @@ const group = (n) => lessons.filter((l) => Number(l.id.split(".")[0]) === n);
 const stageOf = (l) => Number(l.id.split(".")[0]);
 const byId = (id) => lessons.find((l) => l.id === id);
 const key = "xuejing.fieldguide.v1";
-let state = { done: [], saved: [], notes: {}, last: "", view: "cards" };
-try {
-  const stored = JSON.parse(localStorage.getItem(key) || "null");
-  if (stored && typeof stored === "object") {
-    for (const k of ["done", "saved"])
-      if (Array.isArray(stored[k])) state[k] = [...new Set(stored[k].filter(byId))];
-    if (stored.notes && typeof stored.notes === "object") state.notes = stored.notes;
-    if (byId(stored.last)) state.last = stored.last;
-    if (stored.view === "list") state.view = "list";
-  }
-} catch {}
+const state = { done: [], saved: [], last: "", view: "cards" };
+function readStoredProgress() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || "null");
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) return stored;
+  } catch {}
+  return {};
+}
+const stored = readStoredProgress();
+for (const k of ["done", "saved"]) {
+  if (Array.isArray(stored[k])) state[k] = [...new Set(stored[k].filter(byId))];
+}
+if (byId(stored.last)) state.last = stored.last;
+if (stored.view === "list") state.view = "list";
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify(state));
+    // Retain fields stored by previous versions, including existing learner data.
+    localStorage.setItem(key, JSON.stringify({ ...readStoredProgress(), ...state }));
     return true;
   } catch {
     return false;
@@ -99,6 +104,7 @@ function shell(area, n, crumb) {
         (state.saved.length ? "<small>" + state.saved.length + "</small>" : ""),
       area === "saved",
     ) +
+    navLink("#api-keys", "nav-item", icon("key") + "API Keys", area === "api-keys") +
     '<div class="nav-caption stage-caption">课程阶段</div>' +
     stages
       .map((s, i) =>
@@ -259,15 +265,34 @@ function saved() {
         icon("arrow") +
         "</a></div>");
 }
-const sectionMarkup = (s) =>
-  !s.html
-    ? '<h3 class="reading-group">' + esc(s.heading) + "</h3>"
-    : '<details class="reading"><summary>' +
-      esc(s.heading) +
-      icon("chevron") +
-      "</summary><article>" +
-      s.html +
-      "</article></details>";
+function readingSection(title, body, { open = false, extraClass = "" } = {}) {
+  return `<details class="reading${extraClass ? " " + extraClass : ""}"${open ? " open" : ""}>
+    <summary>${esc(title)}${icon("chevron")}</summary>${body}</details>`;
+}
+const readingBody = (html) => (html ? "<article>" + html + "</article>" : "");
+const sectionMarkup = (section) =>
+  section.html
+    ? readingSection(section.heading, readingBody(section.html))
+    : '<h3 class="reading-group">' + esc(section.heading) + "</h3>";
+
+function lectureMarkup(sections) {
+  const chapters = [];
+  for (const section of sections) {
+    if (section.level === 3 && chapters.length) chapters.at(-1).children.push(section);
+    else chapters.push({ ...section, children: [] });
+  }
+  return chapters
+    .map(({ heading, html, children }, i) => {
+      const subsections = children.length
+        ? '<div class="reading-children">' + children.map(sectionMarkup).join("") + "</div>"
+        : "";
+      return readingSection(heading, readingBody(html) + subsections, {
+        open: i === 0 || heading === "本课目标",
+      });
+    })
+    .join("");
+}
+
 function quiz(l) {
   const data = fieldnotes[l.id],
     options = [3, 5, 7],
@@ -306,7 +331,7 @@ function lesson(l, tab) {
     next = lessons[idx + 1],
     prev = lessons[idx - 1];
   const tabs = [
-    ["learn", "学习卡片"],
+    ["learn", "课前准备"],
     ["read", "完整讲义"],
     ["code", "示例与练习"],
   ];
@@ -357,22 +382,35 @@ function lesson(l, tab) {
   }
   $("#bookmark").onclick = () => toggle("saved");
   $("#finish").onclick = () => toggle("done");
+
+  const practiceStart = l.sections.findIndex(
+    ({ level, heading }) => level === 2 && /^(?:三、测验|七、练习)/.test(heading),
+  );
+  const practiceEnd = l.sections.findIndex(({ level }, i) => i > practiceStart && level === 2);
+  const practiceSections =
+    practiceStart < 0 ? [] : l.sections.slice(practiceStart, practiceEnd < 0 ? undefined : practiceEnd);
+
   if (tab === "read") {
+    const reading = practiceSections.length
+      ? l.sections.filter((section) => !practiceSections.includes(section))
+      : l.sections;
     $("#lesson-body").innerHTML =
       '<section class="panel"><div class="mini-label">' +
       icon("book") +
       " 分节阅读</div><h2>" +
       esc(l.fullTitle) +
       "</h2>" +
-      l.sections.map(sectionMarkup).join("") +
+      lectureMarkup(reading) +
+      (practiceSections.length
+        ? '<div class="lecture-practice"><a class="primary" href="' +
+          lessonUrl(l.id) +
+          '/code/practice">前往示例与练习 ' +
+          icon("arrow") +
+          "</a></div>"
+        : "") +
       "</section>";
-    const first = document.querySelector("details");
-    if (first) first.open = true;
   } else if (tab === "code") {
     const files = Object.keys(window.sources).filter((k) => k.startsWith(l.folder + "/"));
-    const practiceAt = l.sections.findIndex((s) =>
-      /测验|简答|选择题|编程题|练习（|设计复盘/.test(s.heading),
-    );
     $("#lesson-body").innerHTML =
       '<section class="panel"><div class="mini-label">' +
       icon("code") +
@@ -389,11 +427,12 @@ function lesson(l, tab) {
         )
         .join("") +
       "</div></section>" +
-      (practiceAt >= 0
-        ? '<section class="panel"><h2>原课练习与验收</h2>' +
-          l.sections.slice(practiceAt).map(sectionMarkup).join("") +
+      (practiceSections.length
+        ? '<section class="panel" id="course-practice" tabindex="-1"><h2>原课练习与验收</h2>' +
+          practiceSections.map(sectionMarkup).join("") +
           "</section>"
         : "");
+    if (practiceSections.length) mountPractice(l);
   } else {
     const goals = l.sections.find((s) => s.heading === "本课目标");
     $("#lesson-body").innerHTML =
@@ -403,14 +442,12 @@ function lesson(l, tab) {
       esc(f[1]) +
       '</p></section><section id="lab" class="panel lab"></section>' +
       quiz(l) +
-      (goals
-        ? '<details class="reading goals"><summary>本课学习目标' +
-          icon("chevron") +
-          "</summary><article>" +
-          goals.html +
-          "</article></details>"
-        : "") +
-      '<section class="panel note"><label for="note"><b>我的学习笔记</b></label><textarea id="note" placeholder="我原先猜的是……实际结果是……因为……"></textarea><small id="note-status">保存在当前浏览器</small></section>';
+      (goals ? readingSection("本课学习目标", readingBody(goals.html), { open: true, extraClass: "goals" }) : "") +
+      '<div class="prep-next"><a class="primary" href="' +
+      lessonUrl(l.id) +
+      '/read">学习完整课程 ' +
+      icon("arrow") +
+      "</a></div>";
     mountLab(l.id);
     document.querySelectorAll(".choice").forEach(
       (b) =>
@@ -431,13 +468,6 @@ function lesson(l, tab) {
             "</div>";
         }),
     );
-    $("#note").value = state.notes[l.id] || "";
-    $("#note").oninput = (e) => {
-      state.notes[l.id] = e.target.value;
-      $("#note-status").textContent = save()
-        ? "已保存到当前浏览器"
-        : "浏览器存储不可用，本次打开期间可查看";
-    };
   }
 }
 function openSearch() {
@@ -497,15 +527,25 @@ function route() {
   }
   if ($("#finder").open) $("#finder").close();
   closeMenu();
-  const [page, id, tab] = raw;
+  const [page, id, tab, anchor] = raw;
   if (page === "lesson" && byId(id)) lesson(byId(id), ["read", "code"].includes(tab) ? tab : "learn");
   else if (page === "stage" && /^[0-7]$/.test(id)) stage(+id);
   else if (page === "saved") saved();
+  else if (page === "api-keys") apiKeys(id, tab);
   else home();
   lastPage = location.hash || "#home";
   document.title = ($("#main h1")?.textContent || "学习总览") + " · 学径";
   observeArt();
-  window.scrollTo(0, 0);
+  const exercise =
+    page === "lesson" && tab === "code" && isPracticeAnchor(anchor) && document.getElementById(anchor);
+  if (exercise) {
+    exercise.closest("details").open = true;
+    exercise.scrollIntoView({ block: "center" });
+    exercise.querySelector("button").focus({ preventScroll: true });
+  } else if (page === "lesson" && tab === "code" && anchor === "practice" && $("#course-practice")) {
+    $("#course-practice").scrollIntoView();
+    $("#course-practice").focus({ preventScroll: true });
+  } else window.scrollTo(0, 0);
 }
 function closeSource() {
   if (!location.hash.startsWith("#source/")) return;
