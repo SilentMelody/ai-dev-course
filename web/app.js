@@ -410,7 +410,9 @@ function lesson(l, tab) {
         : "") +
       "</section>";
   } else if (tab === "code") {
-    const files = Object.keys(window.sources).filter((k) => k.startsWith(l.folder + "/"));
+    const files = Object.keys(window.sources).filter(
+      (path) => path.startsWith(l.folder + "/") && !path.startsWith(l.folder + "/answers/"),
+    );
     $("#lesson-body").innerHTML =
       '<section class="panel"><div class="mini-label">' +
       icon("code") +

@@ -12,23 +12,43 @@ function readDeepSeekKey() {
   }
 }
 
+async function hasDefaultDeepSeekKey() {
+  if (location.protocol === "file:") return false;
+  try {
+    const response = await fetch("/api/deepseek/config", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(2500),
+    });
+    return response.ok && (await response.json()).configured === true;
+  } catch {
+    return false;
+  }
+}
+
+class DeepSeekKeyMissingError extends Error {
+  constructor() {
+    super("请先配置 API Key");
+  }
+}
+
 async function requestDeepSeek(apiKey, messages, maxTokens, signal) {
+  if (!apiKey && location.protocol === "file:") throw new DeepSeekKeyMissingError();
   const timeout = AbortSignal.timeout(45_000);
   let response;
   let raw;
   try {
-    response = await fetch(deepseekEndpoint, {
+    response = await fetch(apiKey ? deepseekEndpoint : "/api/deepseek/completions", {
       method: "POST",
-      headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+      headers: apiKey
+        ? { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" }
+        : { "Content-Type": "application/json" },
       credentials: "omit",
       redirect: "error",
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       body: JSON.stringify({
-        model: deepseekModel,
         messages,
         max_tokens: maxTokens,
-        thinking: { type: "disabled" },
-        stream: false,
+        ...(apiKey ? { model: deepseekModel, thinking: { type: "disabled" }, stream: false } : {}),
       }),
     });
     raw = await response.text();
@@ -44,10 +64,14 @@ async function requestDeepSeek(apiKey, messages, maxTokens, signal) {
     body = JSON.parse(raw);
   } catch {}
 
+  if (!apiKey && (response.status === 404 || response.status === 501 || body?.error?.code === "missing_key")) {
+    throw new DeepSeekKeyMissingError();
+  }
+
   if (!response.ok || body?.error) {
     const message = body?.error?.message;
     const detail =
-      typeof message === "string" ? " · " + message.replaceAll(apiKey, "••••").slice(0, 500) : "";
+      typeof message === "string" ? " · " + (apiKey ? message.replaceAll(apiKey, "••••") : message).slice(0, 500) : "";
     throw new Error("DeepSeek 请求失败（HTTP " + response.status + "）" + detail);
   }
 
@@ -70,7 +94,8 @@ function apiKeys(lessonId, anchor) {
       <h2>DeepSeek</h2>
       <div class="study-field" id="deepseek-key-label">API Key</div>
       <div id="deepseek-entry"></div>
-      <p class="field-hint">测试会向 DeepSeek 发起一次模型请求。保存后，Key 仅存在当前浏览器中，不会上传到服务器。</p>
+      <p class="field-hint">手动保存的 Key 优先使用。未保存时，课程服务器读取项目 .env 中的 Key。</p>
+      <p id="key-config-status" class="field-hint" aria-live="polite"></p>
       <div class="study-actions">
         <button id="test-key" class="outline" type="submit">测试连接</button>
         <button id="save-key" class="primary" type="button" disabled>保存</button>
@@ -88,6 +113,8 @@ function apiKeys(lessonId, anchor) {
   const saveButton = $("#save-key");
   const remove = $("#remove-key");
   const status = $("#key-status");
+  const configStatus = $("#key-config-status");
+  let defaultConfigured = false;
   let verified = "";
   let testRequest = null;
 
@@ -127,23 +154,37 @@ function apiKeys(lessonId, anchor) {
     return enter;
   }
 
-  function refreshSavedStatus() {
+  function renderConfigStatus() {
     const stored = Boolean(readDeepSeekKey());
     remove.hidden = !stored;
-    if (!stored || !entry.firstElementChild) resetDraft();
-    report(stored ? "已有测试通过的 Key，可用于模型批阅。" : "尚未配置 API Key。", stored ? "ok" : "");
+    configStatus.textContent = stored
+      ? "当前使用浏览器保存的 Key。"
+      : defaultConfigured
+        ? "当前使用项目 .env 中的默认 Key。"
+        : "尚未配置 API Key。";
   }
 
-  form.addEventListener("key-storage-change", refreshSavedStatus);
-  refreshSavedStatus();
+  async function refreshDefaultConfig() {
+    defaultConfigured = await hasDefaultDeepSeekKey();
+    renderConfigStatus();
+  }
+
+  resetDraft();
+  renderConfigStatus();
+  void refreshDefaultConfig();
+  form.addEventListener("key-storage-change", () => {
+    if (!readDeepSeekKey()) resetDraft();
+    renderConfigStatus();
+    void refreshDefaultConfig();
+  });
 
   form.onsubmit = async (event) => {
     event.preventDefault();
-    if (test.disabled) return;
+    if (testRequest) return;
     const candidate = input?.value.trim() || "";
     verified = "";
     saveButton.disabled = true;
-    if (!/^[\x21-\x7e]+$/.test(candidate)) {
+    if (candidate && !/^[\x21-\x7e]+$/.test(candidate)) {
       report("请输入完整的 DeepSeek API Key。", "retry");
       beginEntry();
       return;
@@ -151,20 +192,26 @@ function apiKeys(lessonId, anchor) {
 
     const request = new AbortController();
     testRequest = request;
-    input.disabled = test.disabled = true;
+    test.disabled = true;
+    entry.firstElementChild.disabled = true;
     report("正在调用 DeepSeek 测试连接…");
     try {
-      await requestDeepSeek(candidate, [{ role: "user", content: "请只回复 OK。" }], 32, request.signal);
+      await requestDeepSeek(candidate || readDeepSeekKey(), [{ role: "user", content: "请只回复 OK。" }], 32, request.signal);
       if (testRequest !== request) return;
-      verified = candidate;
-      saveButton.disabled = input.value.trim() !== verified;
-      report("测试成功，可以保存。", "ok");
+      if (candidate) {
+        verified = candidate;
+        saveButton.disabled = input.value.trim() !== verified;
+      }
+      report(candidate ? "测试成功，可以保存。" : "当前 Key 连接成功。", "ok");
     } catch (error) {
-      if (testRequest === request) report(error.message, "retry");
+      if (testRequest !== request) return;
+      report(error.message, "retry");
+      if (error instanceof DeepSeekKeyMissingError) beginEntry();
     } finally {
       if (testRequest === request) {
         testRequest = null;
-        input.disabled = test.disabled = false;
+        test.disabled = false;
+        entry.firstElementChild.disabled = false;
       }
     }
   };
@@ -178,7 +225,7 @@ function apiKeys(lessonId, anchor) {
       return;
     }
     resetDraft();
-    remove.hidden = false;
+    renderConfigStatus();
     report("已保存 API Key，可以使用模型批阅。", "ok");
   };
 
@@ -191,7 +238,8 @@ function apiKeys(lessonId, anchor) {
       return;
     }
     const enter = resetDraft();
-    remove.hidden = true;
+    renderConfigStatus();
+    void refreshDefaultConfig();
     report("已移除保存的 API Key。");
     enter.focus();
   };

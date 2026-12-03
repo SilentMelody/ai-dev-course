@@ -1440,3 +1440,16 @@ textarea.study-input {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.reading a.answer-link {
+  text-decoration: none;
+}
+.reading .answer-files > summary {
+  width: fit-content;
+  min-height: 40px;
+  padding: 8px 15px;
+  font-size: 13px;
+}
+.reading .answer-files .file-list {
+  margin-top: 8px;
+}

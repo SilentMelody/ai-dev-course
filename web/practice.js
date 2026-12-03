@@ -28,6 +28,7 @@ function mountPractice(lesson) {
         article.textContent.trim(),
         true,
       );
+      appendAnswerLink(lesson, article);
     } else if (/^选择题|^简答|^设计复盘/.test(heading)) {
       const items = article.querySelectorAll(":scope > ol > li");
       const questions = items.length ? items : [article];
@@ -36,6 +37,34 @@ function mountPractice(lesson) {
       });
     }
   });
+}
+
+function appendAnswerLink(lesson, article) {
+  const files = lesson.answerFiles ?? [];
+  if (!files.length) return;
+
+  const links = files.map((path) => {
+    const link = document.createElement("a");
+    link.href = "#source/" + encodeURIComponent(path);
+    link.textContent = files.length === 1 ? "查看答案" : path.slice((lesson.folder + "/answers/").length);
+    return link;
+  });
+  if (links.length === 1) {
+    links[0].className = "outline answer-link";
+    article.append(links[0]);
+    return;
+  }
+
+  const details = document.createElement("details");
+  details.className = "answer-files";
+  const summary = document.createElement("summary");
+  summary.className = "outline";
+  summary.textContent = "查看答案";
+  const list = document.createElement("div");
+  list.className = "file-list";
+  list.append(...links);
+  details.append(summary, list);
+  article.append(details);
 }
 
 function addPracticeForm(lesson, parent, id, heading, question, coding = false) {
@@ -124,8 +153,14 @@ function addPracticeForm(lesson, parent, id, heading, question, coding = false) 
     if (draft.pending) return;
     const key = readDeepSeekKey();
     if (!key) {
-      showResult("请先配置 API Key", "", "retry", true);
-      return;
+      draft.pending = true;
+      showResult("正在检查 DeepSeek 配置…");
+      const configured = await hasDefaultDeepSeekKey();
+      draft.pending = false;
+      if (!configured) {
+        showResult("请先配置 API Key", "", "retry", true);
+        return;
+      }
     }
 
     const answer = input.value;
@@ -169,7 +204,11 @@ function addPracticeForm(lesson, parent, id, heading, question, coding = false) 
       );
     } catch (error) {
       draft.pending = false;
-      showResult("批阅失败", error.message, "retry");
+      if (error instanceof DeepSeekKeyMissingError) {
+        showResult("请先配置 API Key", "", "retry", true);
+      } else {
+        showResult("批阅失败", error.message, "retry");
+      }
     }
   };
 }
