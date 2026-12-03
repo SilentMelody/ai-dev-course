@@ -301,7 +301,7 @@ function quiz(l) {
   return (
     '<section class="panel quiz"><div class="mini-label">' +
     icon("pen") +
-    " 随堂挑战</div><h3>" +
+    " 课前测试</div><h3>" +
     esc(data[2]) +
     '</h3><div class="choices">' +
     ordered
